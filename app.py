@@ -163,6 +163,11 @@ def get_tasks():
 
 with app.app_context():
     db.create_all()
-
+    
+    # Ensure an admin user exists for convenience (username: admin, email: admin@gmail.com)
+    if not User.query.filter_by(email='admin@gmail.com').first():
+        admin_user = User(username='admin', email='admin@gmail.com', password='123')
+        db.session.add(admin_user)
+        db.session.commit()
 if __name__ == '__main__':
     app.run(debug=True)
