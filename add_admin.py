@@ -1,4 +1,5 @@
-import sqlite3, os
+import os
+import sqlite3
 
 DB_PATH = os.path.join('instance', 'taskmanager.db')
 print('Using DB:', os.path.abspath(DB_PATH))
@@ -19,7 +20,10 @@ else:
     if cur.fetchone():
         print('User already exists:', email)
     else:
-        cur.execute('INSERT INTO user (username, email, password) VALUES (?,?,?)', (username, email, password))
+        cur.execute(
+            'INSERT INTO user (username, email, password) VALUES (?,?,?)',
+            (username, email, password)
+        )
         conn.commit()
         print('Inserted user:', email)
 

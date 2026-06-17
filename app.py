@@ -1,6 +1,7 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import (
+    Flask, jsonify, redirect, render_template, request, session
+)
 from flask_sqlalchemy import SQLAlchemy
-from flask import jsonify
 
 app = Flask(__name__)
 app.secret_key = 'smarttasksecret'
@@ -9,11 +10,13 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
+
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(100), nullable=False)
+
 
 class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -24,6 +27,8 @@ class Task(db.Model):
         db.Integer,
         db.ForeignKey('user.id')
     )
+
+
 @app.route('/', methods=['GET', 'POST'])
 def login():
 
@@ -48,6 +53,7 @@ def login():
 
     return render_template('login.html')
 
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
 
@@ -69,6 +75,7 @@ def register():
         return redirect('/')
 
     return render_template('register.html')
+
 
 @app.route('/dashboard')
 def dashboard():
@@ -102,20 +109,22 @@ def dashboard():
         completion_percent=completion_percent
     )
 
+
 @app.route('/add-task', methods=['POST'])
 def add_task():
 
     task_title = request.form['task']
 
     new_task = Task(
-    title=task_title,
-    user_id=session['user_id']
-)
+        title=task_title,
+        user_id=session['user_id']
+    )
 
     db.session.add(new_task)
     db.session.commit()
 
     return redirect('/dashboard')
+
 
 @app.route('/delete-task/<int:task_id>')
 def delete_task(task_id):
@@ -129,6 +138,7 @@ def delete_task(task_id):
 
     return redirect('/dashboard')
 
+
 @app.route('/complete-task/<int:task_id>')
 def complete_task(task_id):
 
@@ -141,6 +151,7 @@ def complete_task(task_id):
         db.session.commit()
 
     return redirect('/dashboard')
+
 
 @app.route('/api/tasks')
 def get_tasks():
@@ -161,13 +172,21 @@ def get_tasks():
 
     return jsonify(task_list)
 
+
 with app.app_context():
     db.create_all()
-    
-    # Ensure an admin user exists for convenience (username: admin, email: admin@gmail.com)
+
+    # Ensure an admin user exists for convenience
+    # (username: admin, email: admin@gmail.com)
     if not User.query.filter_by(email='admin@gmail.com').first():
-        admin_user = User(username='admin', email='admin@gmail.com', password='123')
+        admin_user = User(
+            username='admin',
+            email='admin@gmail.com',
+            password='123'
+        )
         db.session.add(admin_user)
         db.session.commit()
+
+
 if __name__ == '__main__':
     app.run(debug=True)

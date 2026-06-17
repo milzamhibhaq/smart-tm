@@ -1,5 +1,7 @@
-import sys
 import os
+import sys
+
+import pytest
 
 sys.path.append(
     os.path.abspath(
@@ -7,7 +9,6 @@ sys.path.append(
     )
 )
 
-import pytest
 from app import app, db, User, Task
 
 

@@ -1,4 +1,5 @@
-import sqlite3, os
+import os
+import sqlite3
 
 db = 'taskmanager.db'
 path = os.path.abspath(db)
